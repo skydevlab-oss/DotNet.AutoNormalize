@@ -168,6 +168,12 @@ public sealed class AutoNormalizeOptions
     public Func<Type, bool>? TypeFilter { get; set; }
 
     /// <summary>
+    /// Gets or sets an optional predicate to filter which properties are eligible for normalization.
+    /// Returning <c>false</c> excludes that property from normalization across Core, System.Text.Json, and EF Core.
+    /// </summary>
+    public Func<PropertyInfo, bool>? PropertyFilter { get; set; }
+
+    /// <summary>
     /// Determines whether the specified <paramref name="type"/> is eligible for normalization
     /// according to <see cref="DoNotNormalizeAttribute"/>, exclusion rules, inclusion rules, and <see cref="TypeFilter"/>.
     /// </summary>
@@ -347,6 +353,17 @@ public sealed class AutoNormalizeOptions
     public AutoNormalizeOptions WithTypeFilter(Func<Type, bool> filter)
     {
         TypeFilter = filter ?? throw new ArgumentNullException(nameof(filter));
+        return this;
+    }
+
+    /// <summary>
+    /// Configures the <see cref="PropertyFilter"/> predicate.
+    /// </summary>
+    /// <param name="filter">The predicate used to determine property eligibility.</param>
+    /// <returns>This options instance for fluent chaining.</returns>
+    public AutoNormalizeOptions WithPropertyFilter(Func<PropertyInfo, bool> filter)
+    {
+        PropertyFilter = filter ?? throw new ArgumentNullException(nameof(filter));
         return this;
     }
 

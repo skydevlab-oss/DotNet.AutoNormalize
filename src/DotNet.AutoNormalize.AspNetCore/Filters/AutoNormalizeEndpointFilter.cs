@@ -58,8 +58,43 @@ public sealed class AutoNormalizeEndpointFilter : IEndpointFilter
                 };
                 arguments[i] = _pipeline.Normalize(str, normContext);
             }
+            else if (ShouldNormalizeComplexArgument(arg))
+            {
+                Type argType = arg.GetType();
+                var normContext = new NormalizationContext
+                {
+                    TargetType = argType,
+                    Services = context.HttpContext.RequestServices
+                };
+                _normalizer.Normalize(arg, argType, normContext);
+            }
         }
 
         return await next(context).ConfigureAwait(false);
+    }
+
+    private static bool ShouldNormalizeComplexArgument(object arg)
+    {
+        if (arg is HttpContext or HttpRequest or HttpResponse or IFormFile or IFormFileCollection
+            or System.IO.Stream or System.Security.Claims.ClaimsPrincipal)
+        {
+            return false;
+        }
+
+        Type argType = arg.GetType();
+        if (argType.IsPrimitive || argType.IsEnum || argType.IsValueType)
+        {
+            return false;
+        }
+
+        string? fullName = argType.FullName;
+        if (fullName is not null &&
+            (fullName.StartsWith("System.", StringComparison.Ordinal) ||
+             fullName.StartsWith("Microsoft.", StringComparison.Ordinal)))
+        {
+            return false;
+        }
+
+        return true;
     }
 }

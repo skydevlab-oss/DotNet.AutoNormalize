@@ -4,6 +4,15 @@ All notable changes to DotNet.AutoNormalize will be documented in this file.
 
 The format is based on Keep a Changelog, and this project adheres to Semantic Versioning.
 
+## [1.4.0] - 2026-12-27
+
+### Added
+- **`PropertyFilter` (`AutoNormalizeOptions`)**: Added `PropertyFilter` (`Func<PropertyInfo, bool>?`) and fluent `WithPropertyFilter(...)` to selectively exclude or filter properties globally across Core, `System.Text.Json`, and EF Core.
+- **Minimal API Complex / `[AsParameters]` Normalization**: Updated `AutoNormalizeEndpointFilter` to normalize non-JSON complex arguments (such as `[AsParameters]` DTOs) while safely skipping ASP.NET Core / framework types.
+
+### Fixed
+- **EF Core `[NotMapped]` Properties ([#30](https://github.com/SkyDevLab/DotNet.AutoNormalize/pull/30))**: Safely skip unmapped or model-ignored entity string properties in `AutoNormalizeSaveChangesInterceptor`.
+
 ## [1.3.0] - 2026-12-15
 
 ### Added

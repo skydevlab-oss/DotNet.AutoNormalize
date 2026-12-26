@@ -82,6 +82,35 @@ namespace DotNet.AutoNormalize.AspNetCore.Tests
             Assert.Equal("  raw-input  ", observed);
         }
 
+        [Fact]
+        public async Task EndpointFilter_NormalizesComplexArguments_AndSkipsHttpContext()
+        {
+            var normalizer = new AutoNormalizer();
+            var filter = new AutoNormalizeEndpointFilter(normalizer);
+
+            var httpContext = new DefaultHttpContext();
+            var query = new SearchQueryArgs { Term = "  dotnet  ", Empty = "   " };
+
+            var invocationContext = new StubEndpointFilterInvocationContext(httpContext, query, httpContext);
+            SearchQueryArgs? observed = null;
+
+            await filter.InvokeAsync(invocationContext, ctx =>
+            {
+                observed = ctx.GetArgument<SearchQueryArgs>(0);
+                return ValueTask.FromResult<object?>(observed);
+            });
+
+            Assert.NotNull(observed);
+            Assert.Equal("dotnet", observed.Term);
+            Assert.Null(observed.Empty);
+        }
+
+        private sealed class SearchQueryArgs
+        {
+            public string? Term { get; set; }
+            public string? Empty { get; set; }
+        }
+
         private sealed class StubEndpointFilterInvocationContext : EndpointFilterInvocationContext
         {
             public StubEndpointFilterInvocationContext(HttpContext httpContext, params object?[] args)

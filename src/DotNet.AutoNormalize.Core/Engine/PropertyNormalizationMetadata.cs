@@ -97,8 +97,9 @@ public sealed class PropertyNormalizationMetadata
         IsInitOnly = CheckIsInitOnly(propertyInfo);
         CanWrite = propertyInfo.CanWrite && propertyInfo.SetMethod != null && propertyInfo.SetMethod.IsPublic && !IsInitOnly;
 
-        // Check attributes
-        DoNotNormalize = propertyInfo.IsDefined(typeof(DoNotNormalizeAttribute), true);
+        // Check attributes and property-level filter predicate
+        DoNotNormalize = propertyInfo.IsDefined(typeof(DoNotNormalizeAttribute), true) ||
+                         (options.PropertyFilter is not null && !options.PropertyFilter(propertyInfo));
         PreserveWhitespace = propertyInfo.IsDefined(typeof(PreserveWhitespaceAttribute), true);
 
         // Check sensitive naming and DataType attributes

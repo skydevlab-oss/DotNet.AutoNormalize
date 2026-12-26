@@ -166,12 +166,36 @@ namespace DotNet.AutoNormalize.Core.Tests
             Assert.True(options.ShouldNormalizeType(typeof(FilterFixtures.Domain.CustomerEntity)));
             Assert.False(options.ShouldNormalizeType(typeof(FilterFixtures.Domain.OrderEntity)));
         }
+
+        [Fact]
+        public void PropertyFilter_ExcludesMatchingPropertiesAcrossGraph()
+        {
+            var options = new AutoNormalizeOptions()
+                .WithPropertyFilter(prop => !prop.Name.EndsWith("Raw", StringComparison.Ordinal));
+
+            var normalizer = new AutoNormalizer(options);
+            var model = new FilterFixtures.Requests.DualPropertyRequest
+            {
+                DisplayName = "  Ada Lovelace  ",
+                PayloadRaw = "  keep raw spaces  "
+            };
+
+            normalizer.Normalize(model);
+
+            Assert.Equal("Ada Lovelace", model.DisplayName);
+            Assert.Equal("  keep raw spaces  ", model.PayloadRaw);
+        }
     }
 }
 
 namespace DotNet.AutoNormalize.Core.Tests.FilterFixtures.Requests
 {
     public class ActiveRequest { public string? Name { get; set; } }
+    public class DualPropertyRequest
+    {
+        public string? DisplayName { get; set; }
+        public string? PayloadRaw { get; set; }
+    }
     public class WrapperRequest
     {
         public string? Title { get; set; }
