@@ -43,6 +43,11 @@ public sealed class AutoNormalizeStringJsonConverter : JsonConverter<string?>
             return _pipeline.Normalize(null, context, _metadata);
         }
 
+        if (reader.TokenType != JsonTokenType.String)
+        {
+            throw new JsonException($"The JSON value could not be converted to {typeToConvert}.");
+        }
+
         string? raw = reader.GetString();
         return _pipeline.Normalize(raw, context, _metadata);
     }
