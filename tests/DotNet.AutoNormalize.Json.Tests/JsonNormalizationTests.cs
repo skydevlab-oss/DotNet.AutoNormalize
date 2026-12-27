@@ -125,6 +125,56 @@ public partial class JsonNormalizationTests
         Assert.True(dto.Metadata.ContainsKey(" key_with_spaces "));
     }
 
+    [Theory]
+    [InlineData("123")]
+    [InlineData("true")]
+    [InlineData("{}")]
+    [InlineData("[]")]
+    public void Deserialize_NonStringTokenForNestedString_ThrowsJsonExceptionWithPath(string token)
+    {
+        var options = new JsonSerializerOptions().AddAutoNormalize();
+        var json = $$"""
+        {
+            "Owner": {
+                "FullName": {{token}},
+                "Bio": "  bio  ",
+                "Password": "  secret  "
+            }
+        }
+        """;
+
+        var exception = Assert.Throws<JsonException>(() =>
+            JsonSerializer.Deserialize<NestedPayloadDto>(json, options));
+
+        Assert.Equal("$.Owner.FullName", exception.Path);
+        Assert.Equal("The JSON value could not be converted to System.String.", exception.Message);
+        Assert.Null(exception.InnerException);
+    }
+
+    [Theory]
+    [InlineData("null", null)]
+    [InlineData("\"  Grace Hopper  \"", "Grace Hopper")]
+    public void Deserialize_NullAndStringTokens_PreserveNestedStringBehavior(
+        string token,
+        string? expectedFullName)
+    {
+        var options = new JsonSerializerOptions().AddAutoNormalize();
+        var json = $$"""
+        {
+            "Owner": {
+                "FullName": {{token}},
+                "Bio": "  bio  ",
+                "Password": "  secret  "
+            }
+        }
+        """;
+
+        var result = JsonSerializer.Deserialize<NestedPayloadDto>(json, options)!;
+
+        Assert.NotNull(result.Owner);
+        Assert.Equal(expectedFullName, result.Owner.FullName);
+    }
+
     [Fact]
     public void Deserialize_ExcludedType_LeavesAllPropertiesUntouched()
     {
